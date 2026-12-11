@@ -1,0 +1,97 @@
+{
+  "dossiers": {
+    "sources": "sources",
+    "a_valider": "clips/a-valider",
+    "a_publier": "clips/a-publier",
+    "clips_traites": "journal/clips-traites.csv",
+    "publications": "journal/publications.csv"
+  },
+  "clips_par_jour": 3,
+  "candidats_max": 6,
+  "duree_min_s": 8,
+  "duree_max_s": 60,
+  "vues_min": 50,
+  "vod": {
+    "actif": true,
+    "si_moins_de_clips": 3,
+    "heures_max_a_transcrire": 2
+  },
+  "themes_exclus": [
+    "gambling",
+    "casino",
+    "slots",
+    "stake",
+    "nudité",
+    "contenu sexuel",
+    "violence réelle",
+    "infos personnelles"
+  ],
+  "streamers": [
+    {
+      "nom": "Emiru",
+      "plateforme": "twitch",
+      "chaine": "emiru",
+      "actif": true,
+      "autorisation": "Campagne Content Rewards (vérifier les règles en cours de la campagne)"
+    },
+    {
+      "nom": "Lacy",
+      "plateforme": "twitch",
+      "chaine": "lacy",
+      "actif": true,
+      "autorisation": "Campagne Content Rewards (vérifier les règles en cours de la campagne)"
+    },
+    {
+      "nom": "Clix",
+      "plateforme": "twitch",
+      "chaine": "clix",
+      "actif": true,
+      "autorisation": "Campagne Clix x Buffalo Wild Wings (vérifier les règles en cours de la campagne)"
+    },
+    {
+      "nom": "SteveWillDoIt",
+      "plateforme": "kick",
+      "chaine": "stevewilldoit",
+      "actif": false,
+      "autorisation": "Campagne Content Rewards ; désactivé car ses clips récents sont surtout du gambling"
+    },
+    {
+      "nom": "IShowSpeed",
+      "plateforme": "youtube",
+      "chaine": "@IShowSpeed",
+      "actif": false,
+      "autorisation": "Campagne IShowSpeed x Expedia ; streams sur YouTube (pas de clips Twitch), à activer en mode VOD seulement"
+    }
+  ],
+  "publication": {
+    "langue": "en",
+    "fuseau": "America/Toronto",
+    "plateformes": [
+      "TIKTOK",
+      "YOUTUBE",
+      "INSTAGRAM"
+    ],
+    "comptes": {
+      "TIKTOK": "_000T1tJmC8kYa1Qm7MUP4TR9ARGzdSj6yOz",
+      "INSTAGRAM": "40410917638551354",
+      "YOUTUBE": "UCgXflBotCvz8pz5FnVnqEag"
+    },
+    "heures_publication": [
+      "12:00",
+      "17:00",
+      "20:00"
+    ],
+    "max_par_jour": 3,
+    "hashtags_toujours": [],
+    "reglages_createur": {
+      "tiktok": {
+        "privacyLevel": "PUBLIC_TO_EVERYONE",
+        "allowComment": true,
+        "musicUsageConfirmed": true
+      },
+      "youtube": {
+        "privacyStatus": "public"
+      }
+    }
+  }
+}

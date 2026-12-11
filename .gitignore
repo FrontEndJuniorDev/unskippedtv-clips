@@ -1,0 +1,6 @@
+sources/*
+!sources/.gitkeep
+clips/**/*.mp4
+clips/**/*.mov
+__pycache__/
+*.pyc
