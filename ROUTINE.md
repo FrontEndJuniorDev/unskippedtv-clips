@@ -20,9 +20,11 @@ Tout le texte affiché à l'utilisateur est en **français**. Les titres/légend
 8. Journal : ajoute `date;id;streamer;propose` à `journal/clips-traites.csv`.
 9. `python3 scripts/nettoyer.py` (vide `sources/`).
 10. Commit + push des journaux : `git add journal && git commit -m "Clips du jour <date> : proposés" && git push`.
-11. Résumé (en français) : tableau clip / streamer / durée / titre proposé / légende / lien `videoUrl` pour regarder / créneau prévu (`publication.heures_publication`, fuseau `publication.fuseau`, sans deux clips à la même heure, au plus `publication.max_par_jour` par jour). Ajoute les streamers populaires hors liste en suggestion. Termine par : « Réponds oui pour tout publier, ou dis lesquels garder / quels textes changer. » S'il n'y a aucun clip, dis pourquoi.
+11. Montrer les clips : copie chaque `.mp4` (et sa fiche `.json`) dans `/mnt/project-files/unskippedtv/<AAAA-MM-JJ>/` et joins chaque `.mp4` à ton message de résumé (`post_message` avec `attached_outputs`, kind `file`) pour que l'utilisateur les regarde directement dans la conversation. Si l'envoi du fichier échoue, donne au moins le lien `videoUrl` de vidIQ.
+12. Résumé (en français) : tableau clip / streamer / durée / titre proposé / légende / lien `videoUrl` pour regarder / créneau prévu (`publication.heures_publication`, fuseau `publication.fuseau`, sans deux clips à la même heure, au plus `publication.max_par_jour` par jour). Ajoute les streamers populaires hors liste en suggestion. Termine par : « Réponds oui pour tout publier, ou dis lesquels garder / quels textes changer. » S'il n'y a aucun clip, dis pourquoi.
 
 ## Phase B : quand l'utilisateur répond
+Après publication, supprime aussi les copies dans `/mnt/project-files/unskippedtv/<date>/`.
 **Sans un « oui » clair sur ce tableau, rien n'est publié.** Ce « oui » vaut validation : ne la redemande pas.
 1. Clips refusés : `python3 scripts/nettoyer.py --fichiers <mp4> <json>` ; journal `rejete`.
 2. Clips gardés : `vidiq_social_account_list` (`canPublishOnly: true`), vérifie que les comptes de `publication.comptes` sont là (sinon propose de reconnecter, ne contourne pas).
