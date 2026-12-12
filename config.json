@@ -49,6 +49,27 @@
       "autorisation": "Campagne Clix x Buffalo Wild Wings (vérifier les règles en cours de la campagne)"
     },
     {
+      "nom": "Kai Cenat",
+      "plateforme": "twitch",
+      "chaine": "kaicenat",
+      "actif": true,
+      "autorisation": "Sans autorisation du streamer : choix de l'utilisateur le 2026-12-12, risque de réclamation de droits d'auteur accepté"
+    },
+    {
+      "nom": "Jynxzi",
+      "plateforme": "twitch",
+      "chaine": "jynxzi",
+      "actif": true,
+      "autorisation": "Sans autorisation du streamer : choix de l'utilisateur le 2026-12-12, risque de réclamation de droits d'auteur accepté"
+    },
+    {
+      "nom": "CaseOh",
+      "plateforme": "twitch",
+      "chaine": "caseoh_",
+      "actif": true,
+      "autorisation": "Sans autorisation du streamer : choix de l'utilisateur le 2026-12-12, risque de réclamation de droits d'auteur accepté"
+    },
+    {
       "nom": "SteveWillDoIt",
       "plateforme": "kick",
       "chaine": "stevewilldoit",
