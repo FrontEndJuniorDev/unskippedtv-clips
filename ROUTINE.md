@@ -11,6 +11,7 @@ Tout le texte affiché à l'utilisateur est en **français**. Les titres/légend
 
 ## Phase A : préparer (aucune publication)
 1. `python3 scripts/lister_clips.py --periode 24hr`. Garde au plus `candidats_max` candidats (priorité aux clips du jour, puis aux clips `tendance`) : vues ≥ `vues_min`, durée entre `duree_min_s` et `duree_max_s`, rien lié à `themes_exclus`, au plus 2 par streamer, règles de campagne respectées. **Jamais un streamer absent de la liste ou `actif: false`.**
+1b. S'il reste moins de `clips_par_jour` bons candidats, relance avec `--periode 7d` : seuls les clips en tendance (≥ `fraicheur.vues_tendance` vues) en sortent.
 2. Mode VOD (si `vod.actif` et moins de `vod.si_moins_de_clips` bons candidats) : `python3 scripts/vod_transcrire.py --chaine <chaine> --heures-max <vod.heures_max_a_transcrire>`, lis le `.srt`, choisis des moments forts de 15 à 45 s, puis `telecharger.py --url <vod_url> --nom <nom> --debut <s> --fin <s>` (2 s de marge). Id journal : `<vod_id>@<debut>`.
 3. Télécharger : `python3 scripts/telecharger.py --url <url> --nom <streamer>-<AAAAMMJJ>-<n>`.
 4. Regarder chaque source : `ffmpeg -hide_banner -loglevel error -y -i <source> -vf "fps=10/<durée>,scale=216:-1,tile=5x2" -frames:v 1 /tmp/planche.jpg` puis Read. Écarte ce qui est vide, noir ou contraire aux règles. Garde les `clips_par_jour` meilleurs.

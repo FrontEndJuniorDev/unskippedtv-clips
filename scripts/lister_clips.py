@@ -36,6 +36,7 @@ for s in [s for s in cfg["streamers"] if s.get("actif")]:
         vues = int(e.get("view_count") or 0)
         # Du jour même (age_max_h) ou en tendance (vues_tendance). Âge inconnu : la période 24hr de Twitch fait foi.
         if age_h is not None and age_h > fr["age_max_h"] and vues < fr["vues_tendance"]: continue
+        if a.periode == "7d" and age_h is None and vues < fr["vues_tendance"]: continue  # sur 7 j : tendance seulement
         res.append({"id": cid, "streamer": s["nom"], "chaine": s["chaine"], "plateforme": s["plateforme"],
                     "titre": e.get("title"), "vues": vues, "age_h": age_h, "tendance": vues >= fr["vues_tendance"], "duree": e.get("duration"),
                     "url": e.get("url") or e.get("webpage_url")})
