@@ -1,5 +1,5 @@
 """Mode VOD : dernier stream archivé Twitch, AUDIO seulement des N premières heures, transcrit en .srt horodaté."""
-import argparse, json
+import argparse, json, time
 from pathlib import Path
 from outils import charger_config, yt_dlp, run, sortie, outil, whisper
 
@@ -12,6 +12,10 @@ r = run(yt_dlp() + ["--flat-playlist", "-J", "--playlist-end", "1", f"https://ww
 try: vod = (json.loads(r.stdout).get("entries") or [None])[0]
 except Exception: vod = None
 if not vod: sortie({"ok": False, "erreur": f"aucune VOD pour {a.chaine}"}); raise SystemExit(1)
+ts = vod.get("timestamp") or vod.get("release_timestamp")
+age_max = charger_config().get("fraicheur", {}).get("vod_age_max_h", 30)
+if ts and (time.time() - ts) / 3600 > age_max:
+    sortie({"ok": False, "erreur": f"dernière VOD de {a.chaine} trop ancienne ({round((time.time()-ts)/3600)} h), pas du jour"}); raise SystemExit(1)
 base = dossier / f"vod-{a.chaine}-{vod['id']}"
 fin = int(min(a.heures_max * 3600, float(vod.get("duration") or a.heures_max * 3600)))
 run(yt_dlp() + ["-q", "--no-warnings", "-f", "Audio_Only/bestaudio/worst", "--download-sections", f"*0-{fin}", "-o", f"{base}.%(ext)s", vod["url"]])

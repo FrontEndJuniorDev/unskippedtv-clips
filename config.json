@@ -93,5 +93,10 @@
         "privacyStatus": "public"
       }
     }
+  },
+  "fraicheur": {
+    "age_max_h": 24,
+    "vues_tendance": 1000,
+    "vod_age_max_h": 30
   }
 }

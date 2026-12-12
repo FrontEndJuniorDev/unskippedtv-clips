@@ -1,5 +1,5 @@
 """Clips les plus vus des dernières 24 h (ou 7 j) pour chaque streamer actif. JSON trié par vues, sans les clips déjà traités."""
-import argparse, json
+import argparse, json, time
 from pathlib import Path
 from outils import charger_config, yt_dlp, run, sortie
 
@@ -8,6 +8,7 @@ ap.add_argument("--periode", choices=["24hr", "7d"], default="24hr")
 ap.add_argument("--par-streamer", type=int, default=10)
 a = ap.parse_args()
 cfg = charger_config()
+fr = cfg.get("fraicheur", {"age_max_h": 24, "vues_tendance": 1000})
 
 deja = set()
 j = Path(cfg["dossiers"]["clips_traites"])
@@ -30,7 +31,12 @@ for s in [s for s in cfg["streamers"] if s.get("actif")]:
     for e in json.loads(r.stdout).get("entries") or []:
         cid = f"{s['plateforme']}:{e.get('id')}"
         if cid in deja: continue
+        ts = e.get("timestamp") or e.get("release_timestamp")
+        age_h = round((time.time() - ts) / 3600, 1) if ts else None
+        vues = int(e.get("view_count") or 0)
+        # Du jour même (age_max_h) ou en tendance (vues_tendance). Âge inconnu : la période 24hr de Twitch fait foi.
+        if age_h is not None and age_h > fr["age_max_h"] and vues < fr["vues_tendance"]: continue
         res.append({"id": cid, "streamer": s["nom"], "chaine": s["chaine"], "plateforme": s["plateforme"],
-                    "titre": e.get("title"), "vues": int(e.get("view_count") or 0), "duree": e.get("duration"),
+                    "titre": e.get("title"), "vues": vues, "age_h": age_h, "tendance": vues >= fr["vues_tendance"], "duree": e.get("duration"),
                     "url": e.get("url") or e.get("webpage_url")})
 sortie({"clips": sorted(res, key=lambda x: -x["vues"]), "erreurs": err})
