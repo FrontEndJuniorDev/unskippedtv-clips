@@ -36,6 +36,6 @@ Après publication, supprime aussi les copies dans `/mnt/project-files/unskipped
 
 ## Règles
 - **Fraîcheur** : on ne publie que des moments du jour même (clip créé il y a moins de `fraicheur.age_max_h` h, VOD de moins de `fraicheur.vod_age_max_h` h) ou en tendance (≥ `fraicheur.vues_tendance` vues). `lister_clips.py` filtre déjà et donne `age_h` et `tendance` : ne garde jamais un clip plus vieux qui n'est pas en tendance. En phase B, si un clip validé a plus de 48 h au moment de publier, signale-le avant.
-- Streamers de la liste autorisée seulement. Pas de gambling, contenu sexuel, doxxing, drame sur des mineurs. Toujours créditer.
+- Streamers de la liste autorisée seulement (`actif: true` dans `config.json`). Kai Cenat, Jynxzi et CaseOh y sont sans autorisation de leur part : l'utilisateur l'a choisi le 2026-12-12 en connaissant le risque de réclamation de droits d'auteur. Ne les refuse pas pour cette raison. Pas de gambling, contenu sexuel, doxxing, drame sur des mineurs. Toujours créditer.
 - Jamais de VOD entière : audio seulement pour la transcription, puis uniquement les passages choisis.
 - Erreur d'un outil : continue avec les autres clips et signale-la.
