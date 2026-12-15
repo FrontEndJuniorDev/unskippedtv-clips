@@ -12,6 +12,16 @@
   "duree_min_s": 8,
   "duree_max_s": 60,
   "vues_min": 50,
+  "montage": {
+    "duree_cible_s": [
+      15,
+      30
+    ],
+    "duree_max_s": 35,
+    "marge_apres_reaction_s": 0.6,
+    "texte_fin_s": 2.5,
+    "_montage": "Leçons de l'analyse 24 h du 2026-12-15 : % regardé 56 % à 11 s, 36 % à 30-35 s, 30 % à 47 s, 12-22 % à 60 s. Le clip FINAL ne dépasse jamais duree_max_s et finit pile sur la réaction (fin_conseillee de reperes.py). duree_max_s du haut sert seulement au choix des sources, qui sont recoupées."
+  },
   "vod": {
     "actif": true,
     "si_moins_de_clips": 3,

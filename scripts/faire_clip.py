@@ -1,10 +1,12 @@
 """Transforme une vidéo source en Short vertical 1080x1920 : fond flou + vidéo centrée, sous-titres blancs
 par groupes de 1 à 3 mots (faster-whisper), mot important surligné, crédit du streamer, logo.
 Usage : faire_clip.py --source x.mp4 --sortie y.mp4 [--debut 12.5 --fin 48] [--credit twitch.tv/emiru]
-        [--mots-cles "satoshi,identity"] [--couleur "#3CFF5A"] [--sans-sous-titres]"""
-import argparse, re, shutil, tempfile, uuid
+        [--mots-cles "satoshi,identity"] [--couleur "#3CFF5A"] [--sans-sous-titres] [--texte-fin "WOULD YOU?"]
+--texte-fin : courte question affichée à l'écran sur les dernières secondes (au lieu d'une question dans la légende).
+Le clip final doit durer au plus config.montage.duree_max_s : sinon le script refuse (redonne --debut/--fin plus serrés)."""
+import argparse, json, re, shutil, tempfile, uuid
 from pathlib import Path
-from outils import outil, run, sortie, whisper, police_gras, FONTS, LOGO
+from outils import outil, run, sortie, whisper, police_gras, FONTS, LOGO, PROJET
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--source", required=True); ap.add_argument("--sortie", required=True)
@@ -12,7 +14,10 @@ ap.add_argument("--debut", type=float, default=-1); ap.add_argument("--fin", typ
 ap.add_argument("--credit", default=""); ap.add_argument("--langue", default="auto")
 ap.add_argument("--mots-cles", default=""); ap.add_argument("--couleur", default="#3CFF5A")
 ap.add_argument("--sans-sous-titres", action="store_true")
+ap.add_argument("--texte-fin", default="")
 a = ap.parse_args()
+mont = json.loads((PROJET / "config.json").read_text(encoding="utf-8")).get("montage", {})
+DUREE_MAX = float(mont.get("duree_max_s", 35)); FIN_S = float(mont.get("texte_fin_s", 2.5))
 ff, ffprobe = outil("ffmpeg"), outil("ffprobe")
 src, out = Path(a.source).resolve(), Path(a.sortie).resolve()
 out.parent.mkdir(parents=True, exist_ok=True)
@@ -31,6 +36,10 @@ try:
     r = run([ff, "-hide_banner", "-loglevel", "error", "-y", *cut, "-i", str(src), "-c:v", "libx264", "-preset", "veryfast",
              "-crf", "18", "-c:a", "aac", "-b:a", "192k", str(base)])
     if r.returncode: raise RuntimeError("découpe ffmpeg échouée : " + r.stderr[-300:])
+    d_base = float(run([ffprobe, "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(base)]).stdout)
+    if d_base > DUREE_MAX + 0.5:
+        raise RuntimeError(f"clip de {d_base:.1f} s, au-delà de {DUREE_MAX:.0f} s (config.montage.duree_max_s) : "
+                           "lance scripts/reperes.py et redonne --debut/--fin pour finir sur la réaction")
 
     a_st = False
     if not a.sans_sous_titres:
@@ -85,6 +94,11 @@ try:
         (tr / "credit.txt").write_text(a.credit, encoding="utf-8")
         fl += (f";[v2]drawtext=textfile=credit.txt:fontfile='{police_gras()}':fontsize=40:fontcolor=white:"
                "box=1:boxcolor=black@0.55:boxborderw=14:x=40:y=80[v3]"); last = "v3"
+    if a.texte_fin:
+        (tr / "fin.txt").write_text(a.texte_fin.upper(), encoding="utf-8")
+        t0 = max(0.0, d_base - FIN_S)
+        fl += (f";[{last}]drawtext=textfile=fin.txt:fontfile='{FONTS / 'ArchivoBlack-Regular.ttf'}':fontsize=78:fontcolor=white:"
+               f"box=1:boxcolor=black@0.6:boxborderw=24:x=(w-tw)/2:y=300:enable='gte(t,{t0:.2f})'[vf]"); last = "vf"
     if a_st:
         fl += f";[{last}]subtitles=subs.ass:fontsdir='{FONTS}'[v4]"; last = "v4"
     fl += f";[{last}]format=yuv420p[out]"
@@ -93,7 +107,7 @@ try:
              "-preset", "medium", "-crf", "20", "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", str(out)], cwd=tr)
     if r.returncode: raise RuntimeError("composition ffmpeg échouée : " + r.stderr[-300:])
     duree = float(run([ffprobe, "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(out)]).stdout)
-    sortie({"ok": True, "fichier": str(out), "duree": round(duree, 1), "sous_titres": a_st,
+    sortie({"ok": True, "fichier": str(out), "duree": round(duree, 1), "sous_titres": a_st, "texte_fin": a.texte_fin or None,
             "taille_mo": round(out.stat().st_size / 2**20, 1)})
 except Exception as e:
     sortie({"ok": False, "erreur": str(e)})
