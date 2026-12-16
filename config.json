@@ -6,6 +6,11 @@
     "clips_traites": "journal/clips-traites.csv",
     "publications": "journal/publications.csv"
   },
+  "validation": {
+    "autonome": true,
+    "note_min": 6,
+    "_validation": "Demande de l'utilisateur le 2026-12-16 : Claude valide et publie lui-même les clips (grille de ROUTINE.md étape 11c) et l'analyse 24 h applique elle-même ses règles (ANALYSE.md). Mettre autonome à false pour revenir au « oui » quotidien."
+  },
   "clips_par_jour": 3,
   "_clips_par_jour": "Cible par jour. Le nombre réel à préparer est donné par scripts/creneaux.py (créneaux encore libres du jour).",
   "candidats_max": 6,
