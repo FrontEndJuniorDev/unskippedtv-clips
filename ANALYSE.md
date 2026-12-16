@@ -1,0 +1,71 @@
+# Analyse 24 h UnskippedTV (version autonome)
+
+Routine quotidienne de 8 h 30 (heure de Toronto), avant « Clips du jour » (8 h 50). Tout le texte affiché à l'utilisateur est en **français**.
+Chaîne de clips : TikTok @unskipped.tv, YouTube @unskippedtv, Instagram @unskippedtv, publiée via vidIQ.
+
+**Le but n'est pas un rapport : c'est que les prochains clips soient meilleurs.** Depuis le 16 déc. 2026, l'utilisateur veut que Claude analyse **et applique lui-même** ses conclusions, sans lui demander de valider. Tu appliques donc directement, dans Notion, les règles et la répartition des créneaux que les chiffres justifient (voir « Ce que tu peux changer seul »). La routine « Clips du jour » les lit 20 minutes plus tard et les suit. Le rapport final dit ce qui a changé, pour que l'utilisateur le voie.
+
+**Plateformes en LECTURE SEULE** : ne publie, ne modifie et ne supprime aucun post.
+
+## 1. Quels clips
+`vidiq_social_post_list` (sans filtre de plateforme, statut completed, suis `nextCursor`). Garde les posts publiés il y a 24 à 48 h (fenêtre « 24h ») et ceux publiés il y a 7 à 8 jours (fenêtre « 7j »). La routine tourne chaque jour, donc chaque post est lu une fois par fenêtre. Pour les médianes, prends tous les posts de la chaîne publiés il y a plus de 24 h. Rien à analyser : dis-le en une ligne et arrête-toi (ne change rien).
+
+## 2. Chiffres
+- Essaie d'abord `bash setup.sh` puis `yt-dlp --skip-download -j <url>` (gratuit). Dans le cloud, YouTube et TikTok répondent souvent 403 : alors UN appel `vidiq_get_videos_by_ids` avec tous les ids YouTube (vues, likes, publishedAt) et UN appel `vidiq_tiktok_my_post_analytics` avec tous les ids TikTok.
+- Instagram : UN SEUL appel `vidiq_instagram_my_post_analytics` (platformAccountId 40410917638551354 ; sans ids avec `limit` 20, il renvoie tous les Reels, ce qui donne aussi les médianes) : vues, reach, likes, commentaires, partages, enregistrements, temps moyen, % regardé, taux de skip.
+- YouTube `publishedAt` = l'heure du créneau programmé, pas l'heure d'envoi.
+- Une métrique absente n'est pas un zéro. TikTok completed avec 0 vue après 24 h : le post est peut-être resté dans la boîte de réception TikTok ou limité pour un son sous droits d'auteur ; signale-le au lieu de conclure que le clip est mauvais.
+
+## 3. Contexte
+Lis la page Notion UnskippedTV (id `434b89b0-3b80-81a5-94ee-cbe649ea3605`), sections « 📤 Publications » et « 📈 Apprentissages » (dont « 🎯 Répartition des créneaux » et « 🗒️ Journal des changements »). Pour la durée, le titre et la légende d'un clip : `vidiq_social_post_draft_get` (gratuit). Lis aussi `config.json` (streamers `actif: true`) et la section « Répartition par défaut » de `ROUTINE.md` (étape 1c).
+
+## 4. Diagnostic
+Compare chaque clip à la médiane de la chaîne sur la même plateforme. Appuie chaque conclusion sur un chiffre. Grille :
+- skip Instagram > 50 % ou % regardé faible = accroche faible (ouvrir pile sur l'action, sous-titre fort dès la 1re seconde) ;
+- beaucoup de vues mais peu d'engagement = fin plate (finir sur la réaction) ;
+- bon % regardé mais peu de vues = titre, légende, heure ou hashtags ;
+- clip > 35 s avec % regardé faible = trop long ;
+- un streamer systématiquement au-dessus ou en dessous = changement de répartition (voir 5b) ;
+- une heure systématiquement en dessous = proposition à l'utilisateur (tu ne changes pas les heures).
+
+## 5. Appliquer (sans demander de validation)
+Fais les modifications dans Notion avec `notion-update-page` (`update_content`, plus petite modification possible). Ne touche pas aux autres sections de la page.
+
+### 5a. Règles de sélection, montage et textes (« 📈 Apprentissages »)
+- Ligne en italique « Mis à jour le <date> · <n> clips analysés ».
+- « Règles actives » (max 10) : une règle dit quoi faire au choix, au montage ou à l'écriture (titre, légende), avec sa preuve chiffrée. Une règle devient active quand **au moins 3 clips** la confirment ; avant, elle va dans « À tester ». Une règle active que 3 nouveaux clips contredisent passe dans « Abandonnées » (avec la raison).
+- « À tester » : pistes à essayer sur un clip du jour (Clips du jour en teste une par jour).
+- Une règle active ne peut pas contredire les règles fixes (voir plus bas).
+
+### 5b. Répartition des créneaux entre streamers (« 🎯 Répartition des créneaux »)
+Sous-section de « 📈 Apprentissages ». Si elle n'existe pas, crée-la à partir de la « Répartition par défaut » de `ROUTINE.md` (étape 1c). Format : un tableau `Streamer | Priorité | Max par jour | Écart min. (jours) | Preuve | Depuis le`.
+- **Priorité** : `haute` (passe avant les autres à qualité égale), `normale`, `dernier recours` (seulement si aucun autre streamer n'a un candidat aussi bon), `pause` (aucun clip).
+- **Max par jour** : 0, 1 ou 2 (jamais plus de 2 pour un même streamer). **Écart min.** : nombre de jours entre deux clips du même streamer (1 = chaque jour possible).
+- **Quand changer** : seulement avec au moins **3 clips publiés** de ce streamer analysés, comparés à la médiane de la chaîne sur la même plateforme (ex. « 4/4 Shorts au-dessus de la médiane »). Un seul cran par streamer et par jour (ex. normale → haute, pas normale → pause), pour éviter les va-et-vient. `pause` seulement si au moins 5 clips de ce streamer sont tous sous la médiane sur toutes les plateformes.
+- Garde toujours au moins 3 streamers qui ne sont pas en `pause` ni en `dernier recours`, pour que les 3 créneaux quotidiens restent remplissables.
+- Seuls les streamers `actif: true` de `config.json` figurent dans le tableau.
+
+### 5c. Journal des changements (« 🗒️ Journal des changements »)
+Sous-section de « 📈 Apprentissages ». Pour chaque changement appliqué aujourd'hui (règle ajoutée, passée active, abandonnée, répartition modifiée), ajoute en haut une ligne : `<date> · <quoi> · avant → après · preuve`. Garde les 30 dernières lignes. C'est là que Clips du jour voit ce qui est nouveau.
+
+### 5d. Tableau « 📤 Publications »
+Mets la colonne Statut des clips analysés à jour (ex. « ✅ 1,2 k vues YT · 800 TT · 300 IG »), en ajoutant les lignes et liens manquants.
+
+## Ce que tu ne changes jamais seul (règles fixes)
+Ces points restent des **propositions** à l'utilisateur dans le rapport :
+- la liste des streamers autorisés (`config.json`, en ajouter ou en retirer) ;
+- les heures de publication (12:00, 17:00, 20:00) et le nombre de clips par jour (exactement 3) ;
+- la fraîcheur (clips du jour même ou en tendance seulement) ;
+- l'interdiction des sons sous droits d'auteur (musique reconnaissable) et des thèmes exclus ;
+- la suppression ou la modification de posts déjà publiés.
+
+## 6. Rapport (dernier message dans ce fil)
+Court, en français, dans cet ordre :
+1. **Changements appliqués aujourd'hui** : une ligne par changement, `avant → après` et la preuve chiffrée (ex. « Clix : normale → dernier recours (3/3 TikTok sous la médiane : 0, 144, 193 vues contre 212) »). S'il n'y en a aucun : « Aucun changement : <raison> ». Ajoute : « Clips du jour les applique dès 8 h 50. Pour annuler un changement, dis-le ici. »
+2. Tableau clip / plateforme / vues / engagement / % regardé.
+3. Ce qui a marché ou non et pourquoi.
+4. Propositions qui restent à l'utilisateur (seulement les règles fixes : streamers, heures) : une ligne chacune, sans carte de décision.
+5. Problèmes (post TikTok pas public, destination en échec, Notion indisponible, appels refusés).
+N'invente aucun chiffre.
+
+Si l'utilisateur répond pour annuler un changement, remets la valeur d'avant dans Notion, ajoute la ligne au journal des changements (« annulé par l'utilisateur ») et confirme en une ligne.
