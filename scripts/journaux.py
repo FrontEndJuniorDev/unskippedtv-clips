@@ -22,7 +22,9 @@ refs = [r for r in git("for-each-ref", "--format=%(refname)", "refs/remotes/orig
         if r.endswith("/main") or "/claude/" in r]
 
 res = {}
-for cle in ("clips_traites", "publications"):
+for cle in ("clips_traites", "publications", "accroches"):
+    if cle not in cfg["dossiers"]:
+        continue
     chemin = Path(cfg["dossiers"][cle])
     rel = chemin.relative_to(PROJET).as_posix()
     entete, lignes, vues = None, [], set()
