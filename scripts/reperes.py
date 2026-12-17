@@ -1,7 +1,8 @@
 """Repères pour choisir où couper un clip : transcription horodatée + pics de volume (cris, rires = réactions).
 Usage : reperes.py --source x.mp4 [--langue auto] [--pics 6]
 Sortie JSON : duree, phrases [{d, f, texte}], pics [{t, db}] (du plus fort au moins fort, espacés d'au moins 2 s),
-fin_conseillee (fin du pic le plus fort de la 2e moitié du clip + marge, pour finir pile sur la réaction)."""
+fin_conseillee (fin du pic le plus fort de la 2e moitié du clip + marge, pour finir pile sur la réaction),
+debut_conseille (0,3 s avant la première phrase), teaser_conseille (pic le plus fort, pour faire_clip --teaser)."""
 import argparse, array, json, math, re, shutil, tempfile, uuid
 from pathlib import Path
 from outils import outil, run, sortie, whisper, PROJET
@@ -44,7 +45,11 @@ try:
     for s in whisper(wav, a.langue):
         t = re.sub(r"\s+", " ", s.text).strip()
         if t: phrases.append({"d": round(s.start, 1), "f": round(s.end, 1), "texte": t})
+    # début : 0,3 s avant la première phrase (pas de silence ni d'intro : le spectateur décide en 1 à 2 s)
+    debut = round(max(0.0, phrases[0]["d"] - 0.3), 1) if phrases else 0.0
+    teaser = pics[0]["t"] if pics and pics[0]["t"] > debut + 3 else None
     sortie({"ok": True, "duree": duree, "phrases": phrases, "pics": pics, "fin_conseillee": fin,
+            "debut_conseille": debut, "teaser_conseille": teaser,
             "note": "Une fin conseillée n'est qu'une piste : vérifie dans les phrases que la chute est entendue avant de couper."})
 except Exception as e:
     sortie({"ok": False, "erreur": str(e)})

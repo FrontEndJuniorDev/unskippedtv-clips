@@ -4,7 +4,8 @@
     "a_valider": "clips/a-valider",
     "a_publier": "clips/a-publier",
     "clips_traites": "journal/clips-traites.csv",
-    "publications": "journal/publications.csv"
+    "publications": "journal/publications.csv",
+    "accroches": "journal/accroches.csv"
   },
   "validation": {
     "autonome": true,
@@ -25,7 +26,12 @@
     "duree_max_s": 35,
     "marge_apres_reaction_s": 0.6,
     "texte_fin_s": 2.5,
-    "_montage": "Leçons de l'analyse 24 h du 2026-12-15 : % regardé 56 % à 11 s, 36 % à 30-35 s, 30 % à 47 s, 12-22 % à 60 s. Le clip FINAL ne dépasse jamais duree_max_s et finit pile sur la réaction (fin_conseillee de reperes.py). duree_max_s du haut sert seulement au choix des sources, qui sont recoupées."
+    "_montage": "Leçons de l'analyse 24 h du 2026-12-15 : % regardé 56 % à 11 s, 36 % à 30-35 s, 30 % à 47 s, 12-22 % à 60 s. Le clip FINAL ne dépasse jamais duree_max_s et finit pile sur la réaction (fin_conseillee de reperes.py). duree_max_s du haut sert seulement au choix des sources, qui sont recoupées.",
+    "accroche_s": 0,
+    "teaser_s": 1.5,
+    "_accroche": "Analyse du 17 déc. : 3 Reels montrés à 1 seule personne puis arrêtés (Lacy mariage, CaseOh jumpscare, Lacy avion), sans aucun souci de droits d'auteur : l'accroche des 2 premières secondes a échoué. Chaque clip a donc un texte d'accroche en haut dès la 1re image (faire_clip --accroche ; accroche_s = 0 : tout le clip) et commence sur la parole ou l'action. teaser_s : durée du « cold open » de réaction (faire_clip --teaser), à l'essai un jour sur deux.",
+    "zoom": 1.0,
+    "_zoom": "Zoom par défaut de faire_clip (1.0 = image entière). Une image 16:9 n'occupe qu'un tiers de l'écran : passe --zoom 1.3 quand l'action ou le visage est au centre."
   },
   "vod": {
     "actif": true,
