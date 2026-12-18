@@ -13,7 +13,7 @@ par exemple par l'ancienne tâche du PC) :
   Sans --vidiq, repli sur journal/publications.csv (moins fiable : il ignore les posts faits hors routine)
   et --occupes "<scheduledFor,...>" (ancienne option, gardée).
 
-Usage : python3 scripts/creneaux.py [--jour AAAA-MM-JJ] [--vidiq /tmp/vidiq-posts.json] [--jours-suivants 2]
+Usage : python3 scripts/creneaux.py [--heures 14:00,17:00,20:00] [--jour AAAA-MM-JJ] [--vidiq /tmp/vidiq-posts.json] [--jours-suivants 2]
 Sortie : pris, libres (avec `passe`), a_preparer, budget_youtube, prochains_libres (jours suivants),
          source, avertissements.
 """
@@ -35,11 +35,15 @@ ap.add_argument("--jour", default=maintenant.date().isoformat())
 ap.add_argument("--vidiq", default="", help="fichier(s) JSON bruts de vidiq_social_post_list, séparés par des virgules")
 ap.add_argument("--occupes", default="", help="(repli) scheduledFor séparés par des virgules")
 ap.add_argument("--jours-suivants", type=int, default=2)
+ap.add_argument("--heures", default="", help="heures du jour HH:MM séparées par des virgules (tableau Notion « 🕐 Heures de publication ») ; remplace publication.heures_publication")
 ap.add_argument("--maintenant", default="", help="(tests) heure actuelle ISO")
 a = ap.parse_args()
 if a.maintenant:
     maintenant = datetime.fromisoformat(a.maintenant.replace("Z", "+00:00")).astimezone(tz)
-heures = pub["heures_publication"]
+heures = [h.strip() for h in a.heures.split(",") if h.strip()] or pub["heures_publication"]
+if any(not re.fullmatch(r"\d{2}:\d{2}", h) for h in heures):
+    raise SystemExit(f"--heures invalide : {heures}")
+heures = sorted(heures)
 max_jour = pub.get("max_par_jour", len(heures))
 INACTIFS = {"cancelled", "failed"}
 
