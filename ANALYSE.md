@@ -3,7 +3,7 @@
 Routine quotidienne de 8 h 30 (heure de Toronto), avant « Clips du jour » (8 h 50). Tout le texte affiché à l'utilisateur est en **français**.
 Chaîne de clips : TikTok @unskipped.tv, YouTube @unskippedtv, Instagram @unskippedtv, publiée via vidIQ.
 
-**Le but n'est pas un rapport : c'est que les prochains clips soient meilleurs.** Depuis le 16 déc. 2026, l'utilisateur veut que Claude analyse **et applique lui-même** ses conclusions, sans lui demander de valider. Tu appliques donc directement, dans Notion, les règles et la répartition des créneaux que les chiffres justifient (voir « Ce que tu peux changer seul »). La routine « Clips du jour » les lit 20 minutes plus tard et les suit. Le rapport final dit ce qui a changé, pour que l'utilisateur le voie.
+**Le but n'est pas un rapport : c'est que les prochains clips soient meilleurs.** Le 18 déc. 2026, l'utilisateur a redit : « apprends et applique les changements toi-même pour évoluer » ; les heures de publication font désormais partie de ce que tu changes seul (5e). Depuis le 16 déc. 2026, l'utilisateur veut que Claude analyse **et applique lui-même** ses conclusions, sans lui demander de valider. Tu appliques donc directement, dans Notion, les règles et la répartition des créneaux que les chiffres justifient (voir « Ce que tu peux changer seul »). La routine « Clips du jour » les lit 20 minutes plus tard et les suit. Le rapport final dit ce qui a changé, pour que l'utilisateur le voie.
 
 **Plateformes en LECTURE SEULE** : ne publie, ne modifie et ne supprime aucun post.
 
@@ -12,6 +12,7 @@ Chaîne de clips : TikTok @unskipped.tv, YouTube @unskippedtv, Instagram @unskip
 
 ## 2. Chiffres
 - Essaie d'abord `bash setup.sh` puis `yt-dlp --skip-download -j <url>` (gratuit). Dans le cloud, YouTube et TikTok répondent souvent 403 : alors UN appel `vidiq_get_videos_by_ids` avec tous les ids YouTube (vues, likes, publishedAt) et UN appel `vidiq_tiktok_my_post_analytics` avec tous les ids TikTok.
+- **Crédits vidIQ épuisés** (erreur « Not enough credits » ; offre gratuite de 150 crédits par mois, 15 par analyse) : l'utilisateur a choisi le 18 déc. de lire alors les chiffres dans son Chrome (outils Claude in Chrome, navigateur « Browser 1 », connecté seulement si son PC est allumé). TikTok : `https://www.tiktok.com/tiktokstudio/analytics/<platformPostId>` (vues, temps moyen, % regardé jusqu'au bout, seconde où les spectateurs partent, alerte « not eligible for the For You feed ») ; Instagram : vues seulement, sur la grille `https://www.instagram.com/unskippedtv/reels/` (texte des liens `a[href*="/reel/"]`) ; YouTube : texte de `https://www.youtube.com/@unskippedtv/shorts`. Ouvre ton propre onglet, lecture seule, ferme-le à la fin. Chrome absent aussi : dis-le, ne change rien.
 - Instagram : UN SEUL appel `vidiq_instagram_my_post_analytics` (platformAccountId 40410917638551354 ; sans ids avec `limit` 20, il renvoie tous les Reels, ce qui donne aussi les médianes) : vues, reach, likes, commentaires, partages, enregistrements, temps moyen, % regardé, taux de skip.
 - YouTube `publishedAt` = l'heure du créneau programmé, pas l'heure d'envoi.
 - Une métrique absente n'est pas un zéro. TikTok completed avec 0 vue après 24 h : le post est peut-être resté dans la boîte de réception TikTok ou limité pour un son sous droits d'auteur ; signale-le au lieu de conclure que le clip est mauvais.
@@ -28,7 +29,7 @@ Compare chaque clip à la médiane de la chaîne sur la même plateforme. Appuie
 - bon % regardé mais peu de vues = titre, légende, heure ou hashtags ;
 - clip > 35 s avec % regardé faible = trop long ;
 - un streamer systématiquement au-dessus ou en dessous = changement de répartition (voir 5b) ;
-- une heure systématiquement en dessous = proposition à l'utilisateur (tu ne changes pas les heures).
+- une heure systématiquement en dessous = changement d'heure (voir 5e).
 
 ## 5. Appliquer (sans demander de validation)
 Fais les modifications dans Notion avec `notion-update-page` (`update_content`, plus petite modification possible). Ne touche pas aux autres sections de la page.
@@ -47,8 +48,15 @@ Sous-section de « 📈 Apprentissages ». Si elle n'existe pas, crée-la à par
 - Garde toujours au moins 3 streamers qui ne sont pas en `pause` ni en `dernier recours`, pour que les 3 créneaux quotidiens restent remplissables.
 - Seuls les streamers `actif: true` de `config.json` figurent dans le tableau.
 
+### 5e. Heures de publication (« 🕐 Heures de publication »)
+Sous-section de « 📈 Apprentissages ». Si elle n'existe pas, crée-la à partir de `publication.heures_publication` de `config.json`. Format : un tableau `Créneau | Heure | Preuve | Depuis le` (3 lignes). Clips du jour la lit et la passe à `creneaux.py --heures`.
+- **Quand changer** : une heure dont au moins **3 clips** (depuis son dernier changement) sont sous la médiane de la chaîne sur une même plateforme, alors que les autres heures des mêmes jours sont au-dessus.
+- **Garde-fous** : toujours exactement 3 heures (3 clips par jour), entre 9:00 et 22:00 (heure de Toronto), au moins 2 h d'écart entre deux heures ; une seule heure changée par jour, de 3 h au plus ; une heure changée n'est plus rechangée avant 3 jours (le temps d'avoir 3 clips).
+- Les mêmes heures valent pour les 3 plateformes (pas d'heure propre à une plateforme).
+- Une heure changée aujourd'hui vaut dès la prochaine exécution de Clips du jour ; ne déplace jamais un post déjà programmé.
+
 ### 5c. Journal des changements (« 🗒️ Journal des changements »)
-Sous-section de « 📈 Apprentissages ». Pour chaque changement appliqué aujourd'hui (règle ajoutée, passée active, abandonnée, répartition modifiée), ajoute en haut une ligne : `<date> · <quoi> · avant → après · preuve`. Garde les 30 dernières lignes. C'est là que Clips du jour voit ce qui est nouveau.
+Sous-section de « 📈 Apprentissages ». Pour chaque changement appliqué aujourd'hui (règle ajoutée, passée active, abandonnée, répartition ou heure modifiée), ajoute en haut une ligne : `<date> · <quoi> · avant → après · preuve`. Garde les 30 dernières lignes. C'est là que Clips du jour voit ce qui est nouveau.
 
 ### 5d. Tableau « 📤 Publications »
 Mets la colonne Statut des clips analysés à jour (ex. « ✅ 1,2 k vues YT · 800 TT · 300 IG »), en ajoutant les lignes et liens manquants.
@@ -56,7 +64,7 @@ Mets la colonne Statut des clips analysés à jour (ex. « ✅ 1,2 k vues YT · 
 ## Ce que tu ne changes jamais seul (règles fixes)
 Ces points restent des **propositions** à l'utilisateur dans le rapport :
 - la liste des streamers autorisés (`config.json`, en ajouter ou en retirer) ;
-- les heures de publication (12:00, 17:00, 20:00) et le nombre de clips par jour (exactement 3) ;
+- le nombre de clips par jour (exactement 3) ; les heures, elles, se changent seules dans les garde-fous de 5e ;
 - la fraîcheur (clips du jour même ou en tendance seulement) ;
 - l'interdiction des sons sous droits d'auteur (musique reconnaissable) et des thèmes exclus ;
 - la suppression ou la modification de posts déjà publiés.
@@ -66,7 +74,7 @@ Court, en français, dans cet ordre :
 1. **Changements appliqués aujourd'hui** : une ligne par changement, `avant → après` et la preuve chiffrée (ex. « Clix : normale → dernier recours (3/3 TikTok sous la médiane : 0, 144, 193 vues contre 212) »). S'il n'y en a aucun : « Aucun changement : <raison> ». Ajoute : « Clips du jour les applique dès 8 h 50. Pour annuler un changement, dis-le ici. »
 2. Tableau clip / plateforme / vues / engagement / % regardé.
 3. Ce qui a marché ou non et pourquoi.
-4. Propositions qui restent à l'utilisateur (seulement les règles fixes : streamers, heures) : une ligne chacune, sans carte de décision.
+4. Propositions qui restent à l'utilisateur (seulement les règles fixes : streamers, nombre de clips) : une ligne chacune, sans carte de décision.
 5. Problèmes (post TikTok pas public, destination en échec, Notion indisponible, appels refusés).
 N'invente aucun chiffre.
 
