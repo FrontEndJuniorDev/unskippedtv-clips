@@ -42,10 +42,10 @@ Fais les modifications dans Notion avec `notion-update-page` (`update_content`, 
 
 ### 5b. Répartition des créneaux entre streamers (« 🎯 Répartition des créneaux »)
 Sous-section de « 📈 Apprentissages ». Si elle n'existe pas, crée-la à partir de la « Répartition par défaut » de `ROUTINE.md` (étape 1c). Format : un tableau `Streamer | Priorité | Max par jour | Écart min. (jours) | Preuve | Depuis le`.
-- **Priorité** : `haute` (passe avant les autres à qualité égale), `normale`, `dernier recours` (seulement si aucun autre streamer n'a un candidat aussi bon), `pause` (aucun clip).
+- **Priorité** : `haute` (passe avant les autres à qualité égale), `normale`, `dernier recours` (seulement si aucun autre streamer n'a un candidat aussi bon), `pause` (aucun clip), `retiré` (sorti de la liste par l'analyse : aucun clip, voir 5f).
 - **Max par jour** : 0, 1 ou 2 (jamais plus de 2 pour un même streamer). **Écart min.** : nombre de jours entre deux clips du même streamer (1 = chaque jour possible).
 - **Quand changer** : seulement avec au moins **3 clips publiés** de ce streamer analysés, comparés à la médiane de la chaîne sur la même plateforme (ex. « 4/4 Shorts au-dessus de la médiane »). Un seul cran par streamer et par jour (ex. normale → haute, pas normale → pause), pour éviter les va-et-vient. `pause` seulement si au moins 5 clips de ce streamer sont tous sous la médiane sur toutes les plateformes.
-- Garde toujours au moins 3 streamers qui ne sont pas en `pause` ni en `dernier recours`, pour que les 3 créneaux quotidiens restent remplissables.
+- Garde toujours au moins 3 streamers qui ne sont pas en `pause`, `retiré` ni `dernier recours`, pour que les 3 créneaux quotidiens restent remplissables.
 - Seuls les streamers `actif: true` de `config.json` figurent dans le tableau.
 
 ### 5e. Heures de publication (« 🕐 Heures de publication »)
@@ -55,26 +55,37 @@ Sous-section de « 📈 Apprentissages ». Si elle n'existe pas, crée-la à par
 - Les mêmes heures valent pour les 3 plateformes (pas d'heure propre à une plateforme).
 - Une heure changée aujourd'hui vaut dès la prochaine exécution de Clips du jour ; ne déplace jamais un post déjà programmé.
 
+### 5f. Retirer un streamer qui ne marche pas et nettoyer ses posts
+Demande de l'utilisateur le 18 déc. : « si après quelques posts le streamer ne fait pas de statistiques, il faut changer et nettoyer les posts sur tous les comptes ».
+- **Quand retirer** : au moins **5 posts** de ce streamer analysés (plus de 48 h chacun), et **au plus 1** d'entre eux atteint la médiane de la chaîne sur au moins une plateforme. Tu le fais seul : priorité `retiré` dans « 🎯 Répartition des créneaux » (Clips du jour ne le prend plus), ligne au journal des changements avec la preuve. Pas besoin de passer par `pause` avant. `config.json` ne change pas (c'est Notion qui fait foi).
+- **Remplacer** : si moins de 3 streamers restent utilisables (pas `pause`, `retiré` ni `dernier recours`), dis-le dans le rapport et propose 2 ou 3 streamers Twitch qui clippent bien en ce moment (meilleurs clips 24 h de `lister_clips.py` sur des chaînes connues), avec leurs chiffres. Ajouter un streamer reste la décision de l'utilisateur : il a choisi lui-même les streamers sans autorisation de clipping, en connaissant le risque de droits d'auteur.
+- **Nettoyer** : liste les posts du streamer retiré qui sont **sous la médiane de leur plateforme** (ceux au-dessus restent : ils rapportent des vues). Comme une suppression YouTube est définitive, pose **une seule** carte de décision (`request_decision`) qui liste ces posts par plateforme (titre, date, vues), avec les options « Supprimer ces posts » et « Garder les posts ». Tant qu'il n'a pas répondu, ne supprime rien. Après le « oui », supprime-les dans le Chrome de l'utilisateur (outils Claude in Chrome, vidIQ ne sait pas supprimer) :
+  - TikTok : TikTok Studio `/tiktokstudio/content`, menu « … » du post > Delete (récupérable 30 jours) ;
+  - Instagram : le Reel > « … » > Supprimer (récupérable 30 jours dans « Supprimés récemment ») ;
+  - YouTube : Studio `/video/<id>/edit` > ⋮ > Supprimer > case à cocher > Supprimer définitivement. L'onglet doit être connecté au compte UnskippedTV, pas au compte Google par défaut. Sinon, demande à l'utilisateur de le connecter et fais le reste en attendant.
+  Ensuite, marque chaque ligne « 🗑️ supprimé le <date> (streamer retiré) » dans « 📤 Publications ». Si Chrome n'est pas connecté, dis-le et laisse la liste dans le rapport.
+- Un streamer `retiré` n'y revient que si l'utilisateur le demande.
+
 ### 5c. Journal des changements (« 🗒️ Journal des changements »)
-Sous-section de « 📈 Apprentissages ». Pour chaque changement appliqué aujourd'hui (règle ajoutée, passée active, abandonnée, répartition ou heure modifiée), ajoute en haut une ligne : `<date> · <quoi> · avant → après · preuve`. Garde les 30 dernières lignes. C'est là que Clips du jour voit ce qui est nouveau.
+Sous-section de « 📈 Apprentissages ». Pour chaque changement appliqué aujourd'hui (règle ajoutée, passée active, abandonnée, répartition ou heure modifiée, streamer retiré, posts supprimés), ajoute en haut une ligne : `<date> · <quoi> · avant → après · preuve`. Garde les 30 dernières lignes. C'est là que Clips du jour voit ce qui est nouveau.
 
 ### 5d. Tableau « 📤 Publications »
 Mets la colonne Statut des clips analysés à jour (ex. « ✅ 1,2 k vues YT · 800 TT · 300 IG »), en ajoutant les lignes et liens manquants.
 
 ## Ce que tu ne changes jamais seul (règles fixes)
 Ces points restent des **propositions** à l'utilisateur dans le rapport :
-- la liste des streamers autorisés (`config.json`, en ajouter ou en retirer) ;
+- l'ajout d'un streamer (le retrait se fait seul, voir 5f) ;
 - le nombre de clips par jour (exactement 3) ; les heures, elles, se changent seules dans les garde-fous de 5e ;
 - la fraîcheur (clips du jour même ou en tendance seulement) ;
 - l'interdiction des sons sous droits d'auteur (musique reconnaissable) et des thèmes exclus ;
-- la suppression ou la modification de posts déjà publiés.
+- la modification de posts déjà publiés, et toute suppression hors 5f (celles de 5f passent par une carte de décision).
 
 ## 6. Rapport (dernier message dans ce fil)
 Court, en français, dans cet ordre :
 1. **Changements appliqués aujourd'hui** : une ligne par changement, `avant → après` et la preuve chiffrée (ex. « Clix : normale → dernier recours (3/3 TikTok sous la médiane : 0, 144, 193 vues contre 212) »). S'il n'y en a aucun : « Aucun changement : <raison> ». Ajoute : « Clips du jour les applique dès 8 h 50. Pour annuler un changement, dis-le ici. »
 2. Tableau clip / plateforme / vues / engagement / % regardé.
 3. Ce qui a marché ou non et pourquoi.
-4. Propositions qui restent à l'utilisateur (seulement les règles fixes : streamers, nombre de clips) : une ligne chacune, sans carte de décision.
+4. Propositions qui restent à l'utilisateur (seulement les règles fixes : nouveaux streamers, nombre de clips) et la carte de nettoyage de 5f s'il y en a une : une ligne chacune, sans carte de décision.
 5. Problèmes (post TikTok pas public, destination en échec, Notion indisponible, appels refusés).
 N'invente aucun chiffre.
 
