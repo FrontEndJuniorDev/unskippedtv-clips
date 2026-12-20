@@ -77,7 +77,6 @@ Mets la colonne Statut des clips analysés à jour (ex. « ✅ 1,2 k vues YT · 
 Ces points restent des **propositions** à l'utilisateur dans le rapport :
 - l'ajout d'un streamer (le retrait se fait seul, voir 5f) ;
 - le nombre de clips par jour (exactement 3) ; les heures, elles, se changent seules dans les garde-fous de 5e ;
-- la fraîcheur (clips du jour même ou en tendance seulement) ;
 - l'interdiction des sons sous droits d'auteur (musique reconnaissable) et des thèmes exclus ;
 - la modification de posts déjà publiés, et toute suppression hors 5f (celles de 5f passent par une carte de décision).
 
