@@ -5,7 +5,7 @@ Chaîne de clips : TikTok @unskipped.tv, YouTube @unskippedtv, Instagram @unskip
 
 **Le but n'est pas un rapport : c'est que les prochains clips soient meilleurs.** Le 18 déc. 2026, l'utilisateur a redit : « apprends et applique les changements toi-même pour évoluer » ; les heures de publication font désormais partie de ce que tu changes seul (5e). Depuis le 16 déc. 2026, l'utilisateur veut que Claude analyse **et applique lui-même** ses conclusions, sans lui demander de valider. Tu appliques donc directement, dans Notion, les règles et la répartition des créneaux que les chiffres justifient (voir « Ce que tu peux changer seul »). La routine « Clips du jour » les lit 20 minutes plus tard et les suit. Le rapport final dit ce qui a changé, pour que l'utilisateur le voie.
 
-**Plateformes en LECTURE SEULE** : ne publie, ne modifie et ne supprime aucun post.
+**Plateformes en LECTURE SEULE** : ne publie et ne modifie aucun post. Les seules suppressions permises sont celles de 5g (seul) et de 5f (après une carte de décision).
 
 ## 1. Quels clips
 `vidiq_social_post_list` (sans filtre de plateforme, statut completed, suis `nextCursor`). Garde les posts publiés il y a 24 à 48 h (fenêtre « 24h ») et ceux publiés il y a 7 à 8 jours (fenêtre « 7j »). La routine tourne chaque jour, donc chaque post est lu une fois par fenêtre. Pour les médianes, prends tous les posts de la chaîne publiés il y a plus de 24 h. Rien à analyser : dis-le en une ligne et arrête-toi (ne change rien).
@@ -67,8 +67,19 @@ Demande de l'utilisateur le 18 déc. : « si après quelques posts le streamer n
   Ensuite, marque chaque ligne « 🗑️ supprimé le <date> (streamer retiré) » dans « 📤 Publications ». Si Chrome n'est pas connecté, dis-le et laisse la liste dans le rapport.
 - Un streamer `retiré` n'y revient que si l'utilisateur le demande.
 
+### 5g. Supprimer seul les clips qui ne performent pas
+Demande de l'utilisateur le 20 déc. 2026 : « apprends aussi à supprimer les clips qui ne performent pas ». Tu le fais **sans carte de décision**, plateforme par plateforme (un post qui marche ailleurs reste ailleurs).
+- **Quand** : seulement un post publié il y a **au moins 7 jours** (les vues d'un post mort n'évoluent plus), pas encore supprimé, et seulement d'après des chiffres lus aujourd'hui (une métrique absente n'est pas un zéro).
+- **Seuils** (médiane de la chaîne sur la même plateforme, posts de plus de 24 h) :
+  - TikTok : moins de 35 % de la médiane, ou 0 vue, ou marqué « not eligible for the For You feed » (récupérable 30 jours) ;
+  - Instagram : 10 vues ou moins (Reel non diffusé ; récupérable 30 jours dans « Supprimés récemment ») ;
+  - YouTube : 1 vue ou moins (suppression **définitive** : la médiane YouTube est si basse que seul un Short quasi mort est retiré).
+- **Garde-fous** : au plus **3 suppressions par jour** (les plus faibles d'abord, le reste attend le lendemain) ; jamais un post de moins de 7 jours, jamais pour un autre motif que ces seuils.
+- **Comment** : dans le Chrome de l'utilisateur (outils Claude in Chrome ; vidIQ ne sait pas supprimer), avec les mêmes chemins qu'en 5f (TikTok Studio `/tiktokstudio/content` > « … » > Delete ; Reel > « … » > Supprimer ; YouTube Studio `/video/<id>/edit` > ⋮ > Supprimer > case > Supprimer définitivement, onglet connecté au compte UnskippedTV, sinon garde le Short pour plus tard et dis-le). Chrome absent : liste les posts dans le rapport, la prochaine analyse les reprend.
+- **Ensuite** : dans « 📤 Publications », remplace le lien du post par « 🗑️ supprimé le <date> (<vues> vues à 7 j) » ; une ligne au journal des changements par suppression ; une ligne par suppression dans le rapport (plateforme, clip, vues contre la médiane).
+
 ### 5c. Journal des changements (« 🗒️ Journal des changements »)
-Sous-section de « 📈 Apprentissages ». Pour chaque changement appliqué aujourd'hui (règle ajoutée, passée active, abandonnée, répartition ou heure modifiée, streamer retiré, posts supprimés), ajoute en haut une ligne : `<date> · <quoi> · avant → après · preuve`. Garde les 30 dernières lignes. C'est là que Clips du jour voit ce qui est nouveau.
+Sous-section de « 📈 Apprentissages ». Pour chaque changement appliqué aujourd'hui (règle ajoutée, passée active, abandonnée, répartition ou heure modifiée, streamer retiré, posts supprimés en 5f ou 5g), ajoute en haut une ligne : `<date> · <quoi> · avant → après · preuve`. Garde les 30 dernières lignes. C'est là que Clips du jour voit ce qui est nouveau.
 
 ### 5d. Tableau « 📤 Publications »
 Mets la colonne Statut des clips analysés à jour (ex. « ✅ 1,2 k vues YT · 800 TT · 300 IG »), en ajoutant les lignes et liens manquants.
@@ -78,7 +89,7 @@ Ces points restent des **propositions** à l'utilisateur dans le rapport :
 - l'ajout d'un streamer (le retrait se fait seul, voir 5f) ;
 - le nombre de clips par jour (exactement 3) ; les heures, elles, se changent seules dans les garde-fous de 5e ;
 - l'interdiction des sons sous droits d'auteur (musique reconnaissable) et des thèmes exclus ;
-- la modification de posts déjà publiés, et toute suppression hors 5f (celles de 5f passent par une carte de décision).
+- la modification de posts déjà publiés, et toute suppression hors 5f et 5g (celles de 5f passent par une carte de décision, celles de 5g se font seules dans leurs seuils).
 
 ## 6. Rapport (dernier message dans ce fil)
 Court, en français, dans cet ordre :
