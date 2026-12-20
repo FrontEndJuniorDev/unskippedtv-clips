@@ -6,6 +6,7 @@ from outils import charger_config, yt_dlp, run, sortie
 ap = argparse.ArgumentParser()
 ap.add_argument("--periode", choices=["24hr", "7d"], default="24hr")
 ap.add_argument("--par-streamer", type=int, default=10)
+ap.add_argument("--tous", action="store_true", help="avec --periode 7d : garde aussi les clips sous vues_tendance (pour juger la tendance du moment)")
 a = ap.parse_args()
 cfg = charger_config()
 fr = cfg.get("fraicheur", {"age_max_h": 24, "vues_tendance": 1000})
@@ -35,8 +36,9 @@ for s in [s for s in cfg["streamers"] if s.get("actif")]:
         age_h = round((time.time() - ts) / 3600, 1) if ts else None
         vues = int(e.get("view_count") or 0)
         # Du jour même (age_max_h) ou en tendance (vues_tendance). Âge inconnu : la période 24hr de Twitch fait foi.
-        if age_h is not None and age_h > fr["age_max_h"] and vues < fr["vues_tendance"]: continue
-        if a.periode == "7d" and age_h is None and vues < fr["vues_tendance"]: continue  # sur 7 j : tendance seulement
+        if not a.tous:
+            if age_h is not None and age_h > fr["age_max_h"] and vues < fr["vues_tendance"]: continue
+            if a.periode == "7d" and age_h is None and vues < fr["vues_tendance"]: continue  # sur 7 j : tendance seulement
         res.append({"id": cid, "streamer": s["nom"], "chaine": s["chaine"], "plateforme": s["plateforme"],
                     "titre": e.get("title"), "vues": vues, "age_h": age_h, "tendance": vues >= fr["vues_tendance"], "duree": e.get("duration"),
                     "url": e.get("url") or e.get("webpage_url")})

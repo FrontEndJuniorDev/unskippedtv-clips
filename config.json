@@ -100,10 +100,10 @@
     },
     {
       "nom": "IShowSpeed",
-      "plateforme": "youtube",
-      "chaine": "@IShowSpeed",
-      "actif": false,
-      "autorisation": "Campagne IShowSpeed x Expedia ; streams sur YouTube (pas de clips Twitch), à activer en mode VOD seulement"
+      "plateforme": "twitch",
+      "chaine": "ishowspeed",
+      "actif": true,
+      "autorisation": "Ajouté par l'utilisateur le 2026-12-20. Diffuse aussi sur Twitch (twitch.tv/ishowspeed, clips à 400-2 000 vues) : clips Twitch seulement, ses VOD YouTube ne se téléchargent pas depuis le cloud (YouTube demande une connexion)"
     }
   ],
   "publication": {
@@ -141,6 +141,6 @@
   "fraicheur": {
     "age_max_h": 24,
     "vues_tendance": 1000,
-    "vod_age_max_h": 30
+    "vod_age_max_h": 30, "_fraicheur": "Demande de l'utilisateur le 2026-12-20 : « cela dépend, adapte-toi à la trend du moment ». Base : du jour même ou tendance (vues_tendance). Claude peut aussi prendre un moment de moins de 7 jours dont le sujet est en tendance maintenant (ROUTINE.md, Fraîcheur)."
   }
 }
