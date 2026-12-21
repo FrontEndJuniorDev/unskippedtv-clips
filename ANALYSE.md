@@ -75,7 +75,7 @@ Demande de l'utilisateur le 20 déc. 2026 : « apprends aussi à supprimer les c
   - Instagram : 10 vues ou moins (Reel non diffusé ; récupérable 30 jours dans « Supprimés récemment ») ;
   - YouTube : 1 vue ou moins (suppression **définitive** : la médiane YouTube est si basse que seul un Short quasi mort est retiré).
 - **Garde-fous** : au plus **3 suppressions par jour** (les plus faibles d'abord, le reste attend le lendemain) ; jamais un post de moins de 7 jours, jamais pour un autre motif que ces seuils.
-- **Comment** : dans le Chrome de l'utilisateur (outils Claude in Chrome ; vidIQ ne sait pas supprimer), avec les mêmes chemins qu'en 5f (TikTok Studio `/tiktokstudio/content` > « … » > Delete ; Reel > « … » > Supprimer ; YouTube Studio `/video/<id>/edit` > ⋮ > Supprimer > case > Supprimer définitivement, onglet connecté au compte UnskippedTV, sinon garde le Short pour plus tard et dis-le). Chrome absent : liste les posts dans le rapport, la prochaine analyse les reprend.
+- **Comment** : dans le Chrome de l'utilisateur (outils Claude in Chrome ; vidIQ ne sait pas supprimer), avec les mêmes chemins qu'en 5f (TikTok Studio `/tiktokstudio/content` > « … » > Delete ; Reel > « … » > Supprimer ; YouTube Studio `/video/<id>/edit` > ⋮ > Supprimer > case > Supprimer définitivement, onglet connecté au compte UnskippedTV, sinon garde le Short pour plus tard et dis-le). Chrome absent : ne demande pas à l'utilisateur d'ouvrir Chrome dans le texte du rapport ; mets ces posts dans la ligne « 🗑️ Suppressions en attente » du rapport (voir 6) et la prochaine analyse où Chrome répond les reprend.
 - **Ensuite** : dans « 📤 Publications », remplace le lien du post par « 🗑️ supprimé le <date> (<vues> vues à 7 j) » ; une ligne au journal des changements par suppression ; une ligne par suppression dans le rapport (plateforme, clip, vues contre la médiane).
 
 ### 5c. Journal des changements (« 🗒️ Journal des changements »)
@@ -98,6 +98,7 @@ Court, en français, dans cet ordre :
 3. Ce qui a marché ou non et pourquoi.
 4. Propositions qui restent à l'utilisateur (seulement les règles fixes : nouveaux streamers, nombre de clips) et la carte de nettoyage de 5f s'il y en a une : une ligne chacune, sans carte de décision.
 5. Problèmes (post TikTok pas public, destination en échec, Notion indisponible, appels refusés).
+6. Si des suppressions (5f après le oui, ou 5g) attendent parce que Chrome ne répond pas : une ligne qui commence exactement par « 🗑️ Suppressions en attente (Chrome à ouvrir) : » suivie de chaque post (plateforme, clip, vues). Le chat du projet s'en sert pour envoyer une notification sur le téléphone de l'utilisateur (demande du 21 déc. 2026 : « envoie-moi une notification sur mon tel quand tu veux supprimer »). Essaie aussi l'outil `PushNotification` avec un message court (ex. « 3 posts morts à supprimer : ouvre Chrome sur le PC »). Aucune suppression en attente : pas de ligne, pas de notification.
 N'invente aucun chiffre.
 
 Si l'utilisateur répond pour annuler un changement, remets la valeur d'avant dans Notion, ajoute la ligne au journal des changements (« annulé par l'utilisateur ») et confirme en une ligne.
