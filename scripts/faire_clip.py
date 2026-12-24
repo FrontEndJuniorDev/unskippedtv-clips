@@ -86,6 +86,7 @@ try:
                 t = re.sub(r"\[[^\]]*\]|\([^)]*\)|[{}\\]", "", w.word).strip()
                 t = re.sub(r"^[-–—>]+\s*", "", t).strip()
                 if not t or re.fullmatch(r"[-–—.]+", t): continue
+                t = re.sub(r"(?i)\b(\w*?)(fuck|shit|bitch|cunt)(\w*)", lambda m: m[1] + m[2][0] + "*" * (len(m[2]) - 1) + m[3], t)
                 mots.append({"t": t.upper(), "d": w.start, "f": w.end})
         groupes, g = [], []
         for i, m in enumerate(mots):
