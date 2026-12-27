@@ -10,6 +10,10 @@ Usage : faire_clip.py --source x.mp4 --sortie y.mp4 [--debut 12.5 --fin 48] [--c
 --teaser   : instant (en secondes dans la SOURCE) du pic de réaction. Le clip commence par ces config.montage.teaser_s
              secondes de réaction (« cold open »), puis repart au début de l'histoire : le spectateur voit tout de suite
              qu'il va se passer quelque chose. La réaction revient à la fin, ce qui aide aussi la boucle.
+--marge-accroche / --marge-sous-titres : distance (px, sur 1920) du texte d'accroche au haut et des sous-titres au bas,
+             pour ne pas couvrir l'action (ex. montage haut en deux étages : --marge-accroche 200).
+--corrections : mots mal entendus par Whisper, « entendu=correct » séparés par des virgules (ex. "jinxie=Jynxzi,lacey=Lacy") ;
+             « mot= » supprime le mot. Une suite de mots marche si les deux côtés en ont autant ("a terrible=are terrible").
 --texte-fin : courte question affichée à l'écran sur les dernières secondes (au lieu d'une question dans la légende).
 La sortie JSON contient « accroche » : premier mot entendu, silence au début, texte, teaser (contrôle de l'étape 11c).
 Le clip final doit durer au plus config.montage.duree_max_s : sinon le script refuse (redonne --debut/--fin plus serrés)."""
@@ -25,6 +29,8 @@ ap.add_argument("--mots-cles", default=""); ap.add_argument("--couleur", default
 ap.add_argument("--sans-sous-titres", action="store_true")
 ap.add_argument("--texte-fin", default="")
 ap.add_argument("--zoom", type=float, default=-1)
+ap.add_argument("--marge-accroche", type=int, default=360); ap.add_argument("--marge-sous-titres", type=int, default=430)
+ap.add_argument("--corrections", default="")
 ap.add_argument("--accroche", default=""); ap.add_argument("--teaser", type=float, default=-1)
 a = ap.parse_args()
 mont = json.loads((PROJET / "config.json").read_text(encoding="utf-8")).get("montage", {})
@@ -68,9 +74,9 @@ try:
     ass = ["[Script Info]", "ScriptType: v4.00+", "PlayResX: 1080", "PlayResY: 1920", "WrapStyle: 0", "",
            "[V4+ Styles]",
            "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding",
-           "Style: Default,Archivo Black,92,&H00FFFFFF,&H00FFFFFF,&H00000000,&H96000000,0,0,0,0,100,100,1,0,1,6,3,2,70,70,430,1",
+           "Style: Default,Archivo Black,92,&H00FFFFFF,&H00FFFFFF,&H00000000,&H96000000,0,0,0,0,100,100,1,0,1,6,3,2,70,70,%d,1" % a.marge_sous_titres,
            # accroche : texte noir sur bandeau blanc opaque, en haut au-dessus de la vidéo (zone floue), lisible sans le son
-           "Style: Accroche,Archivo Black,74,&H00000000,&H00000000,&H00FFFFFF,&H00FFFFFF,0,0,0,0,100,100,0,0,3,18,0,8,90,90,360,1",
+           "Style: Accroche,Archivo Black,74,&H00000000,&H00000000,&H00FFFFFF,&H00FFFFFF,0,0,0,0,100,100,0,0,3,18,0,8,90,90,%d,1" % a.marge_accroche,
            "", "[Events]", "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text"]
     if a.accroche:
         txt = re.sub(r"[{}\\]", "", a.accroche.upper()).strip()
@@ -81,13 +87,24 @@ try:
         wav = tr / "audio.wav"
         run([ff, "-hide_banner", "-loglevel", "error", "-y", "-i", str(base), "-vn", "-ar", "16000", "-ac", "1", str(wav)])
         mots = []
+        corr = dict((x.strip() for x in c.split("=", 1)) for c in a.corrections.split(",") if "=" in c)
+        corr = {k.lower(): v for k, v in corr.items()}
         for seg in whisper(wav, a.langue, mots=True):
             for w in seg.words or []:
                 t = re.sub(r"\[[^\]]*\]|\([^)]*\)|[{}\\]", "", w.word).strip()
                 t = re.sub(r"^[-–—>]+\s*", "", t).strip()
-                if not t or re.fullmatch(r"[-–—.]+", t): continue
+                nu = re.sub(r"[^\w'-]", "", t)
+                if corr.get(nu.lower()) is not None: t = t.replace(nu, corr[nu.lower()]).strip()
+                if not re.search(r"\w", t): continue
                 t = re.sub(r"(?i)\b(\w*?)(fuck|shit|bitch|cunt)(\w*)", lambda m: m[1] + m[2][0] + "*" * (len(m[2]) - 1) + m[3], t)
                 mots.append({"t": t.upper(), "d": w.start, "f": w.end})
+        for avant, apres in corr.items():
+            av, ap2 = avant.split(), apres.split()
+            if len(av) < 2 or len(av) != len(ap2): continue
+            nus = [re.sub(r"[^\w'-]", "", m["t"]).lower() for m in mots]
+            for i in range(len(mots) - len(av) + 1):
+                if nus[i:i + len(av)] == av:
+                    for j, v in enumerate(ap2): mots[i + j]["t"] = mots[i + j]["t"].replace(re.sub(r"[^\w'-]", "", mots[i + j]["t"]), v.upper())
         groupes, g = [], []
         for i, m in enumerate(mots):
             g.append(m)
