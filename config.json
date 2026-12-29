@@ -33,6 +33,11 @@
     "zoom": 1.0,
     "_zoom": "Zoom par défaut de faire_clip (1.0 = image entière). Une image 16:9 n'occupe qu'un tiers de l'écran : passe --zoom 1.3 quand l'action ou le visage est au centre."
   },
+  "narration": {
+    "clips_par_jour": 1,
+    "voix": "am_michael",
+    "_narration": "Depuis le 2026-12-30 : voix off de commentaire (scripts/narrer.py) sur au moins ce nombre de clips par jour. Le tableau Notion « 🎯 Objectif monétisation » (tenu par l'analyse 24 h) passe avant. Garder toujours la même voix : c'est la signature de la chaîne."
+  },
   "vod": {
     "actif": true,
     "si_moins_de_clips": 3,

@@ -6,8 +6,8 @@
 - Instagram : pas de lecture sans connexion ; voir ANALYSE.md étape 2.
 
 Besoin des hôtes www.tiktok.com et www.youtube.com dans l'environnement cloud (ajoutés le 20 déc. 2026).
-Usage : python3 scripts/stats_cloud.py --tiktok <url> [<url> ...] [--youtube]
-Sortie JSON : {"tiktok": {id: {...}}, "youtube": [{"id", "titre", "vues"}], "erreurs": [...]}
+Usage : python3 scripts/stats_cloud.py --tiktok <url> [<url> ...] [--youtube] [--abonnes]
+Sortie JSON : {"abonnes": {"tiktok", "youtube"}, "tiktok": {id: {...}}, "youtube": [{"id", "titre", "vues"}], "erreurs": [...]}
 """
 import argparse, json, re, subprocess, urllib.request
 
@@ -15,6 +15,8 @@ p = argparse.ArgumentParser()
 p.add_argument("--tiktok", nargs="*", default=[])
 p.add_argument("--youtube", action="store_true")
 p.add_argument("--chaine", default="https://www.youtube.com/@unskippedtv/shorts")
+p.add_argument("--abonnes", action="store_true")
+p.add_argument("--profil-tiktok", default="https://www.tiktok.com/@unskipped.tv")
 a = p.parse_args()
 res = {"tiktok": {}, "youtube": [], "erreurs": []}
 
@@ -44,5 +46,17 @@ if a.youtube:
             res["erreurs"].append("YouTube : aucune vue trouvée sur la page de la chaîne")
     except Exception as e:
         res["erreurs"].append(f"YouTube : {e}"[:200])
+
+if a.abonnes:
+    res["abonnes"] = {}
+    for nom, url, motif in (("tiktok", a.profil_tiktok, r'"followerCount":(\d+)'),
+                            ("youtube", a.chaine, r'"([\d.,]+[KM]?|No) subscribers?[",]')):
+        try:
+            req = urllib.request.Request(url, headers={"Accept-Language": "en", "User-Agent": "Mozilla/5.0"})
+            m = re.search(motif, urllib.request.urlopen(req, timeout=60).read().decode("utf8", "ignore"))
+            if m: res["abonnes"][nom] = m[1]
+            else: res["erreurs"].append(f"Abonnés {nom} : introuvables sur la page")
+        except Exception as e:
+            res["erreurs"].append(f"Abonnés {nom} : {e}"[:200])
 
 print(json.dumps(res, ensure_ascii=False, indent=1))
